@@ -65,6 +65,8 @@ function refresh() {
   $("problems")?.replaceChildren(...own.map((problem) => el("li", {}, problem.text)));
   if ($("problems")) $("problems").hidden = own.length === 0;
 
+  $("preview").replaceChildren(...(selected ? [commandPreview(selected)] : []));
+
   $("download").disabled = problems.length > 0;
   if (broken.size) setStatus(`Fix ${broken.size} command${broken.size > 1 ? "s" : ""} to download`, true);
   else setStatus(hasUnsavedChanges() ? "Changes not downloaded yet" : `Revision ${data.revision}`);
