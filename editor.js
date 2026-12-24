@@ -72,6 +72,42 @@ function refresh() {
   else setStatus(hasUnsavedChanges() ? "Changes not downloaded yet" : `Revision ${data.revision}`);
 }
 
+// The server's emojis when the file has them, plus the ones already used in the commands.
+function pickerEmojis() {
+  const byId = new Map((data.emojis ?? []).map((emoji) => [emoji.id, emoji]));
+  for (const emoji of names.values()) {
+    if (!byId.has(emoji.id)) byId.set(emoji.id, emoji);
+  }
+  return [...byId.values()].sort((a, b) => a.name.localeCompare(b.name));
+}
+
+function openPicker(box) {
+  const pick = (emoji) => {
+    $("picker").close();
+    box.setRangeText(toEditor(rawEmoji(emoji), names), box.selectionStart, box.selectionEnd, "end");
+    box.dispatchEvent(new Event("input"));
+    box.focus();
+  };
+  const emojis = pickerEmojis();
+  const draw = () => {
+    const search = $("picker-search").value.trim().toLowerCase();
+    const found = emojis.filter((emoji) => emoji.name.toLowerCase().includes(search));
+    $("picker-emojis").replaceChildren(
+      ...found.map((emoji) => {
+        const image = emojiImage(emoji);
+        image.loading = "lazy";
+        image.alt = "";
+        return el("button", { onclick: () => pick(emoji) }, image, el("span", {}, emoji.name));
+      }),
+    );
+    if (!found.length) $("picker-emojis").append("No emojis found.");
+  };
+  $("picker-search").value = "";
+  $("picker-search").oninput = draw;
+  draw();
+  $("picker").showModal();
+}
+
 let inputCount = 0;
 
 // A labelled text box. get and set use the text as it is in the file.
@@ -95,6 +131,7 @@ function textInput({ label, get, set, limit, hint, multiline = false, emojis = f
   if (limit) updateCount();
 
   const top = el("div", { className: "input-top" }, el("label", { htmlFor: id }, label), count);
+  if (emojis) top.append(el("button", { className: "small", onclick: () => openPicker(box) }, "Add emoji"));
   const wrapper = el("div", { className: "input" }, top, box);
   if (hint) wrapper.append(el("p", { className: "hint" }, hint));
   return wrapper;
@@ -299,6 +336,8 @@ $("add").onclick = () => {
   select(command);
   $("form").querySelector("input").focus();
 };
+
+$("picker-close").onclick = () => $("picker").close();
 
 $("download").onclick = () => {
   saved = serialize(data);

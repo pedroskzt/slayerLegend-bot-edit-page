@@ -129,6 +129,22 @@ legend { padding: 0; margin-bottom: 5px; font-weight: 600; font-size: 13px; }
   background: var(--panel);
 }
 
+#picker { width: min(640px, 92vw); padding: 16px; border: 1px solid var(--line); border-radius: 8px; background: var(--panel); color: var(--text); }
+#picker::backdrop { background: #000a; }
+#picker-emojis {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(92px, 1fr));
+  align-content: start;
+  gap: 4px;
+  height: 50vh;
+  margin-top: 12px;
+  overflow-y: auto;
+}
+#picker-emojis button { min-width: 0; padding: 8px 4px; background: transparent; font-size: 12px; font-weight: 400; }
+#picker-emojis button:hover { background: #404249; }
+#picker-emojis img { display: block; width: 32px; height: 32px; margin: 0 auto 4px; }
+#picker-emojis span { display: block; overflow: hidden; text-overflow: ellipsis; }
+
 #preview-panel { border-left: 1px solid var(--line); }
 #preview { margin-top: 12px; padding: 16px; border-radius: 8px; background: #313338; }
 .message { color: var(--text); font-size: 16px; line-height: 1.375; white-space: pre-wrap; overflow-wrap: anywhere; }
