@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Slayer Legend Command Editor</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header>
+    <h1>Slayer Legend Command Editor</h1>
+    <span id="status" role="status"></span>
+    <label class="button" id="open-button">Open file<input type="file" id="file" accept=".json,application/json"></label>
+    <button id="download" class="primary" disabled>Download</button>
+  </header>
+
+  <section id="welcome">
+    <h2>Edit the bot's commands</h2>
+    <ol>
+      <li>Ask a bot admin for a fresh file. They get it with <code>/slayer export</code>.</li>
+      <li>Open the file here and make your changes.</li>
+      <li>Download the new file and send it to an admin, who loads it with <code>/slayer import</code>.</li>
+    </ol>
+    <p>Nothing is uploaded. Your changes stay in this tab until you download them.</p>
+  </section>
+
+  <main id="workspace" hidden>
+    <nav aria-label="Commands">
+      <button id="add">New command</button>
+      <ul id="commands"></ul>
+    </nav>
+    <section id="form" aria-label="Edit command"></section>
+  </main>
+
+  <script src="format.js"></script>
+  <script src="editor.js"></script>
+</body>
+</html>
