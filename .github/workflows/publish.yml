@@ -1,0 +1,28 @@
+name: Publish website
+
+on:
+  push:
+    branches:
+      - website
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+
+      - name: Run tests
+        run: node --test
+
+      - name: Set up SSH agent
+        uses: webfactory/ssh-agent@v0.10.0
+        with:
+          ssh-private-key: ${{ secrets.WEBSITE_DEPLOY_KEY }}
+
+      - name: Push to the public repository
+        env:
+          GIT_SSH_COMMAND: ssh -o StrictHostKeyChecking=accept-new
+        run: git push git@github.com:pedroskzt/slayerLegend-bot-edit-page.git HEAD:main
