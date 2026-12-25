@@ -66,6 +66,7 @@ function openFile(text, draft = null) {
   $("welcome").hidden = true;
   $("workspace").hidden = false;
   $("close").hidden = false;
+  showAge();
   select(data.commands[0] ?? null);
 }
 
@@ -147,6 +148,14 @@ function openPicker(box) {
   $("picker-search").oninput = draw;
   draw();
   $("picker").showModal();
+}
+
+function showAge() {
+  const time = data && exportTime(data);
+  const text = time?.toLocaleString([], { dateStyle: "medium", timeStyle: "short" });
+  $("exported").textContent = time ? `Exported ${text}` : "";
+  $("outdated").hidden = !data || !isOutdated(data);
+  $("outdated").textContent = `This file was exported on ${text} and might be outdated. Ask an admin if anything was imported since then.`;
 }
 
 let inputCount = 0;
@@ -380,6 +389,7 @@ $("close").onclick = () => {
   $("close").hidden = true;
   $("download").disabled = true;
   $("welcome").hidden = false;
+  showAge();
   setStatus("");
 };
 
@@ -404,4 +414,5 @@ window.onbeforeunload = (event) => {
   if (hasUnsavedChanges() && !draftStored) event.preventDefault();
 };
 
+setInterval(showAge, 60 * 1000);
 restoreDraft();

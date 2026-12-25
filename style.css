@@ -56,6 +56,18 @@ header {
   background: var(--panel);
   border-bottom: 1px solid var(--line);
 }
+#outdated {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  margin: 0;
+  padding: 8px 16px;
+  background: var(--edited);
+  color: #1e1f22;
+  font-weight: 500;
+  text-align: center;
+}
+#exported { color: var(--muted); font-size: 13px; }
 #status { margin-left: auto; color: var(--muted); text-align: right; }
 #status.error { color: var(--error); }
 #file { position: absolute; width: 1px; height: 1px; opacity: 0; }

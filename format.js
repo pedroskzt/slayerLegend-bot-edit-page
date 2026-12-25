@@ -146,10 +146,35 @@ function parseFile(text) {
   return data;
 }
 
+const OUTDATED_AFTER = 6 * 60 * 60 * 1000;
+
+// When the bot exported the file, or null if the file doesn't say.
+function exportTime(data) {
+  const time = new Date(data.exported_at ?? NaN);
+  return Number.isNaN(time.getTime()) ? null : time;
+}
+
+function isOutdated(data, now = Date.now()) {
+  const time = exportTime(data);
+  return time !== null && now - time.getTime() > OUTDATED_AFTER;
+}
+
 function serialize(data) {
   return JSON.stringify(data, null, 2);
 }
 
 if (typeof module !== "undefined") {
-  module.exports = { emojiNames, rawEmoji, toEditor, toFile, textLength, embedLength, validate, parseFile, serialize };
+  module.exports = {
+    emojiNames,
+    rawEmoji,
+    toEditor,
+    toFile,
+    textLength,
+    embedLength,
+    validate,
+    parseFile,
+    exportTime,
+    isOutdated,
+    serialize,
+  };
 }

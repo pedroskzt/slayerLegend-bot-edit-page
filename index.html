@@ -7,8 +7,10 @@
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
+  <p id="outdated" role="alert" hidden></p>
   <header>
     <h1>Slayer Legend Command Editor</h1>
+    <span id="exported"></span>
     <span id="status" role="status"></span>
     <label class="button" id="open-button">Open file<input type="file" id="file" accept=".json,application/json"></label>
     <button id="close" hidden>Close file</button>

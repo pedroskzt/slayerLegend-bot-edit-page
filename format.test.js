@@ -1,6 +1,6 @@
 const test = require("node:test");
 const assert = require("node:assert/strict");
-const { emojiNames, toEditor, toFile, validate, parseFile, serialize } = require("./format.js");
+const { emojiNames, toEditor, toFile, validate, parseFile, exportTime, isOutdated, serialize } = require("./format.js");
 
 const command = (changes) => ({ name: "a", description: "A", aliases: [], message: "hi", ...changes });
 const embedCommand = (embed) => ({ name: "a", description: "A", aliases: [], embed });
@@ -71,4 +71,14 @@ test("invalid commands are reported", () => {
     assert.equal(validate(file(item)).length, 1, JSON.stringify(item).slice(0, 80));
   }
   assert.equal(validate(file(command(), command({ name: "b", aliases: ["a"] }))).length, 1);
+});
+
+test("a file is outdated 6 hours after its export", () => {
+  const exported = { exported_at: "2026-12-24T12:00:00+00:00" };
+  assert.equal(isOutdated(exported, Date.parse("2026-12-24T18:00:00Z")), false);
+  assert.equal(isOutdated(exported, Date.parse("2026-12-24T18:00:01Z")), true);
+  for (const data of [{}, { exported_at: "soon" }, { exported_at: null }]) {
+    assert.equal(exportTime(data), null);
+    assert.equal(isOutdated(data), false);
+  }
 });
