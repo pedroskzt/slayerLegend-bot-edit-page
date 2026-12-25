@@ -1,10 +1,13 @@
 const $ = (id) => document.getElementById(id);
 
+const DRAFT_KEY = "slayer-command-editor-draft";
+
 let data = null; // the opened file, edited in place
 let names = null; // emoji names, from emojiNames()
 let selected = null; // the command in the form
 let original = new Map(); // command -> its JSON when the file was opened
 let saved = ""; // the file as last opened or downloaded
+let draftStored = false; // whether the unsaved changes survive closing the page
 
 // Always sets text and properties, never HTML, because files come from other people.
 function el(tag, props = {}, ...children) {
@@ -18,13 +21,48 @@ function setStatus(text, isError = false) {
   $("status").classList.toggle("error", isError);
 }
 
+// Browsers can block or fill up localStorage. Editing still works then, just without a draft.
+function storeDraft(draft) {
+  try {
+    if (draft) localStorage.setItem(DRAFT_KEY, JSON.stringify(draft));
+    else localStorage.removeItem(DRAFT_KEY);
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+// Keeps a draft only while there are changes that were not downloaded.
+function updateDraft() {
+  if (!hasUnsavedChanges()) return storeDraft(null);
+  return storeDraft({
+    current: serialize(data),
+    originals: data.commands.map((command) => original.get(command) ?? null),
+    saved,
+  });
+}
+
+function restoreDraft() {
+  try {
+    const draft = JSON.parse(localStorage.getItem(DRAFT_KEY));
+    if (draft) openFile(draft.current, draft);
+  } catch {
+    storeDraft(null);
+  }
+}
+
 const hasUnsavedChanges = () => data !== null && serialize(data) !== saved;
 
-function openFile(text) {
+// draft is only given when continuing one, to know what was already edited.
+function openFile(text, draft = null) {
   data = parseFile(text);
   names = emojiNames(data);
-  original = new Map(data.commands.map((command) => [command, JSON.stringify(command)]));
-  saved = serialize(data);
+  original = new Map();
+  data.commands.forEach((command, index) => {
+    const before = draft ? draft.originals[index] : JSON.stringify(command);
+    if (before) original.set(command, before);
+  });
+  saved = draft ? draft.saved : serialize(data);
   $("welcome").hidden = true;
   $("workspace").hidden = false;
   select(data.commands[0] ?? null);
@@ -67,9 +105,11 @@ function refresh() {
 
   $("preview").replaceChildren(...(selected ? [commandPreview(selected)] : []));
 
+  draftStored = updateDraft();
   $("download").disabled = problems.length > 0;
   if (broken.size) setStatus(`Fix ${broken.size} command${broken.size > 1 ? "s" : ""} to download`, true);
-  else setStatus(hasUnsavedChanges() ? "Changes not downloaded yet" : `Revision ${data.revision}`);
+  else if (!hasUnsavedChanges()) setStatus(`Revision ${data.revision}`);
+  else setStatus(draftStored ? "Not downloaded yet, saved in this browser" : "Changes not downloaded yet");
 }
 
 // The server's emojis when the file has them, plus the ones already used in the commands.
@@ -348,5 +388,7 @@ $("download").onclick = () => {
 };
 
 window.onbeforeunload = (event) => {
-  if (hasUnsavedChanges()) event.preventDefault();
+  if (hasUnsavedChanges() && !draftStored) event.preventDefault();
 };
+
+restoreDraft();
