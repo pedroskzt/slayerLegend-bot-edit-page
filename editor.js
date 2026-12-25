@@ -65,6 +65,7 @@ function openFile(text, draft = null) {
   saved = draft ? draft.saved : serialize(data);
   $("welcome").hidden = true;
   $("workspace").hidden = false;
+  $("close").hidden = false;
   select(data.commands[0] ?? null);
 }
 
@@ -368,6 +369,18 @@ $("file").onchange = async () => {
   } catch (error) {
     setStatus(error.message, true);
   }
+};
+
+$("close").onclick = () => {
+  if (hasUnsavedChanges() && !confirm("Close the file and lose your changes?")) return;
+  data = null;
+  selected = null;
+  storeDraft(null);
+  $("workspace").hidden = true;
+  $("close").hidden = true;
+  $("download").disabled = true;
+  $("welcome").hidden = false;
+  setStatus("");
 };
 
 $("add").onclick = () => {
